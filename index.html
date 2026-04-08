@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Quiz Bowl Practice</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,201 +12,124 @@ body {
   background: #0f172a;
   color: #e2e8f0;
   min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app {
-  max-width: 900px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
+/* Header */
 header {
   text-align: center;
-  padding: 20px 0 16px;
-  border-bottom: 1px solid #334155;
-  margin-bottom: 16px;
+  padding: 12px 0;
 }
 
 header h1 {
-  font-size: 1.8rem;
+  font-size: 1.4rem;
   background: linear-gradient(135deg, #60a5fa, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-header p {
+.counter {
   color: #94a3b8;
+  font-size: 0.85rem;
   margin-top: 4px;
-  font-size: 0.9rem;
 }
 
-/* Controls bar */
-.controls {
+/* Filters */
+.filters {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  align-items: center;
+  margin: 8px 0;
 }
 
-.controls select, .controls input {
+.filters select {
+  flex: 1;
+  min-width: 0;
   background: #1e293b;
   color: #e2e8f0;
   border: 1px solid #475569;
-  padding: 8px 12px;
+  padding: 8px 6px;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   outline: none;
+  -webkit-appearance: none;
 }
 
-.controls select:focus, .controls input:focus {
-  border-color: #60a5fa;
-}
-
-.controls select { flex: 1; min-width: 180px; }
-.controls input[type="search"] { flex: 2; min-width: 200px; }
-
-/* Filter chips */
-.filter-row {
+/* Card area */
+.card-area {
+  flex: 1;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
+  flex-direction: column;
+  margin: 10px 0;
 }
 
-.chip {
-  padding: 5px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #94a3b8;
-  transition: all 0.15s;
-}
-
-.chip:hover { border-color: #60a5fa; color: #e2e8f0; }
-.chip.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
-
-/* Stats */
-.stats {
-  color: #64748b;
-  font-size: 0.8rem;
-  margin-bottom: 12px;
-  padding: 0 4px;
-}
-
-/* Question card */
 .card {
   background: #1e293b;
   border: 1px solid #334155;
-  border-radius: 12px;
-  margin-bottom: 12px;
+  border-radius: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  transition: border-color 0.2s;
 }
 
-.card:hover { border-color: #475569; }
-
-.card-header {
+.card-top {
+  padding: 12px 16px 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: #1e293b;
-  cursor: pointer;
-  user-select: none;
 }
 
-.card-header:hover { background: #253347; }
-
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.q-number {
-  background: #3b82f6;
-  color: #fff;
+.badge {
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 10px;
-  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 12px;
+  color: #fff;
 }
+.badge.tossup { background: #3b82f6; }
+.badge.bonus { background: #8b5cf6; }
 
-.q-number.bonus { background: #8b5cf6; }
-
-.q-preview {
-  font-size: 0.85rem;
-  color: #94a3b8;
-  white-space: nowrap;
+.set-info {
+  font-size: 0.7rem;
+  color: #64748b;
+  text-align: right;
+  max-width: 60%;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.card-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: none;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
   white-space: nowrap;
 }
 
-.btn-q {
-  background: #1d4ed8;
-  color: #fff;
+/* Question display */
+.question-box {
+  flex: 1;
+  padding: 8px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
-.btn-q:hover { background: #2563eb; }
-.btn-q.speaking { background: #dc2626; }
-
-.btn-a {
-  background: #15803d;
-  color: #fff;
-}
-.btn-a:hover { background: #16a34a; }
-.btn-a.speaking { background: #dc2626; }
-
-.btn-stop {
-  background: #dc2626;
-  color: #fff;
-  display: none;
-}
-.btn-stop:hover { background: #ef4444; }
-
-/* Expanded card content */
-.card-body {
-  display: none;
-  padding: 0 16px 14px;
-}
-
-.card.expanded .card-body { display: block; }
 
 .question-text {
-  font-size: 0.95rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.7;
   color: #e2e8f0;
-  margin-bottom: 12px;
-  padding: 12px;
-  background: #0f172a;
-  border-radius: 8px;
-  border-left: 3px solid #3b82f6;
 }
 
-.answer-row {
+/* Answer display */
+.answer-box {
+  padding: 12px 16px;
+  border-top: 1px solid #334155;
+  background: #162032;
+  min-height: 60px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -217,193 +140,266 @@ header p {
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .answer-text {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 700;
   color: #4ade80;
-  filter: blur(8px);
-  cursor: pointer;
+  filter: blur(10px);
   transition: filter 0.3s;
+  cursor: pointer;
   user-select: none;
 }
 
-.answer-text.revealed { filter: none; cursor: default; user-select: text; }
+.answer-text.revealed {
+  filter: none;
+}
 
-/* Voice settings */
-.voice-settings {
+/* Main action buttons */
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.btn {
+  padding: 16px 8px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  touch-action: manipulation;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-prev {
+  background: #334155;
+  color: #e2e8f0;
+}
+.btn-prev:hover { background: #475569; }
+
+.btn-next {
+  background: #334155;
+  color: #e2e8f0;
+}
+.btn-next:hover { background: #475569; }
+
+.btn-read-q {
+  background: #1d4ed8;
+  color: #fff;
+}
+.btn-read-q:hover { background: #2563eb; }
+
+.btn-read-a {
+  background: #15803d;
+  color: #fff;
+}
+.btn-read-a:hover { background: #16a34a; }
+
+.btn.speaking {
+  background: #dc2626 !important;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* Bottom row */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.btn-sm {
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  touch-action: manipulation;
+}
+
+.btn-sm:active { transform: scale(0.97); }
+
+.btn-random {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: #fff;
+}
+
+.btn-stop {
+  background: #dc2626;
+  color: #fff;
+}
+
+.btn-reveal {
+  background: #0d9488;
+  color: #fff;
+}
+
+/* Voice settings (collapsible) */
+.voice-toggle {
+  text-align: center;
+  padding: 4px;
+}
+
+.voice-toggle button {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.voice-settings {
+  display: none;
+  gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding: 12px;
+  padding: 8px 12px;
   background: #1e293b;
   border-radius: 8px;
   border: 1px solid #334155;
+  margin-bottom: 8px;
 }
+
+.voice-settings.open { display: flex; }
 
 .voice-settings label {
   color: #94a3b8;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 .voice-settings select {
   background: #0f172a;
   color: #e2e8f0;
   border: 1px solid #475569;
-  padding: 4px 8px;
+  padding: 4px 6px;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  flex: 1;
 }
 
 .voice-settings input[type="range"] {
-  width: 80px;
+  width: 70px;
   accent-color: #3b82f6;
 }
-
-/* Pagination */
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 0;
-}
-
-.pagination button {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #e2e8f0;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.pagination button:hover:not(:disabled) { background: #334155; }
-.pagination button:disabled { opacity: 0.3; cursor: default; }
-.pagination span { color: #94a3b8; font-size: 0.85rem; }
-
-/* Random question button */
-.random-btn {
-  padding: 10px 20px;
-  border-radius: 8px;
-  border: none;
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.2s;
-}
-.random-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
-
-/* Global stop */
-.global-stop {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  padding: 12px 20px;
-  border-radius: 50px;
-  border: none;
-  background: #dc2626;
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: none;
-  z-index: 100;
-  box-shadow: 0 4px 16px rgba(220,38,38,0.5);
-}
-
-.global-stop:hover { background: #ef4444; }
 
 /* Loading */
 .loading {
   text-align: center;
-  padding: 60px;
+  padding: 60px 20px;
   color: #64748b;
-  font-size: 1.1rem;
 }
 
-.loading .spinner {
-  width: 40px; height: 40px;
+.spinner {
+  width: 36px; height: 36px;
   border: 3px solid #334155;
   border-top: 3px solid #3b82f6;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-  margin: 0 auto 16px;
+  margin: 0 auto 12px;
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Responsive */
-@media (max-width: 600px) {
-  .controls { flex-direction: column; }
-  .controls select, .controls input { width: 100%; }
-  .card-header { flex-direction: column; gap: 8px; }
-  .card-actions { width: 100%; justify-content: flex-end; }
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
+  font-size: 0.95rem;
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header>
     <h1>Quiz Bowl Practice</h1>
-    <p id="totalStats">Loading questions...</p>
+    <div class="counter" id="counter">Loading...</div>
   </header>
 
-  <!-- Voice Settings -->
-  <div class="voice-settings">
-    <label>Voice:</label>
-    <select id="voiceSelect"></select>
-    <label>Speed:</label>
-    <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1">
-    <span id="rateLabel" style="color:#94a3b8;font-size:0.8rem;">1.0x</span>
-    <button class="random-btn" onclick="randomQuestion()">Random Question</button>
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    Loading 20,690 questions...
   </div>
 
-  <!-- Filters -->
-  <div class="controls">
-    <select id="setSelect"><option value="">All Sets</option></select>
-    <select id="packetSelect"><option value="">All Packets</option></select>
-    <select id="typeSelect">
-      <option value="">All Types</option>
-      <option value="tossup">Tossups Only</option>
-      <option value="bonus">Bonuses Only</option>
-    </select>
-    <input type="search" id="searchInput" placeholder="Search questions...">
-  </div>
+  <div id="mainUI" style="display:none; flex:1; display:none; flex-direction:column;">
+    <!-- Filters -->
+    <div class="filters">
+      <select id="setSelect"><option value="">All Sets</option></select>
+      <select id="packetSelect"><option value="">All Packets</option></select>
+      <select id="typeSelect">
+        <option value="">All</option>
+        <option value="tossup">Tossups</option>
+        <option value="bonus">Bonuses</option>
+      </select>
+    </div>
 
-  <div class="stats" id="filterStats"></div>
+    <!-- Flashcard -->
+    <div class="card-area">
+      <div class="card">
+        <div class="card-top">
+          <span class="badge tossup" id="typeBadge">Tossup</span>
+          <span class="set-info" id="setInfo">-</span>
+        </div>
+        <div class="question-box">
+          <div class="question-text" id="questionText">-</div>
+        </div>
+        <div class="answer-box">
+          <span class="answer-label">Answer</span>
+          <span class="answer-text" id="answerText" onclick="revealAnswer()">-</span>
+        </div>
+      </div>
+    </div>
 
-  <!-- Questions List -->
-  <div id="questionsList">
-    <div class="loading">
-      <div class="spinner"></div>
-      Loading questions...
+    <!-- Main buttons -->
+    <div class="buttons">
+      <button class="btn btn-prev" id="btnPrev" onclick="prevQuestion()">Prev</button>
+      <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">Next</button>
+      <button class="btn btn-read-q" id="btnReadQ" onclick="readQuestion()">Read Question</button>
+      <button class="btn btn-read-a" id="btnReadA" onclick="readAnswer()">Read Answer</button>
+    </div>
+
+    <!-- Bottom row -->
+    <div class="bottom-row">
+      <button class="btn-sm btn-random" onclick="randomQuestion()">Random</button>
+      <button class="btn-sm btn-stop" onclick="stopSpeaking()">Stop</button>
+      <button class="btn-sm btn-reveal" onclick="revealAnswer()">Show Answer</button>
+    </div>
+
+    <!-- Voice settings -->
+    <div class="voice-toggle">
+      <button onclick="document.getElementById('voiceSettings').classList.toggle('open')">Voice Settings</button>
+    </div>
+    <div class="voice-settings" id="voiceSettings">
+      <label>Voice:</label>
+      <select id="voiceSelect"></select>
+      <label>Speed:</label>
+      <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1">
+      <span id="rateLabel" style="color:#94a3b8;font-size:0.75rem;">1.0x</span>
     </div>
   </div>
-
-  <!-- Pagination -->
-  <div class="pagination" id="pagination" style="display:none;">
-    <button id="prevBtn" onclick="changePage(-1)">Previous</button>
-    <span id="pageInfo"></span>
-    <button id="nextBtn" onclick="changePage(1)">Next</button>
-  </div>
 </div>
-
-<!-- Global stop button -->
-<button class="global-stop" id="globalStop" onclick="stopSpeaking()">Stop Speaking</button>
 
 <script>
 let allData = {};
 let filteredQuestions = [];
-let currentPage = 0;
-const PAGE_SIZE = 20;
+let currentIndex = 0;
 let currentUtterance = null;
 let speakingBtn = null;
 
@@ -415,62 +411,49 @@ fetch('questions.json')
     initApp();
   })
   .catch(err => {
-    document.getElementById('questionsList').innerHTML =
-      '<div class="loading" style="color:#f87171">Failed to load questions. Make sure questions.json is in the same folder and you\'re running a local server.</div>';
+    document.getElementById('loading').innerHTML =
+      '<div style="color:#f87171">Failed to load questions.<br>Run: python -m http.server 8765</div>';
   });
 
 function initApp() {
-  // Populate set selector
+  document.getElementById('loading').style.display = 'none';
+  const mainUI = document.getElementById('mainUI');
+  mainUI.style.display = 'flex';
+
+  // Populate sets
   const setSelect = document.getElementById('setSelect');
   const sets = Object.keys(allData).sort();
   sets.forEach(s => {
     const opt = document.createElement('option');
     opt.value = s;
     const qCount = allData[s].reduce((sum, p) => sum + p.questions.length, 0);
-    opt.textContent = `${s} (${qCount} Qs)`;
+    opt.textContent = `${s} (${qCount})`;
     setSelect.appendChild(opt);
   });
-
-  // Count total
-  let totalQ = 0;
-  sets.forEach(s => allData[s].forEach(p => totalQ += p.questions.length));
-  document.getElementById('totalStats').textContent =
-    `${totalQ.toLocaleString()} questions from ${sets.length} sets`;
 
   // Event listeners
   setSelect.addEventListener('change', () => { updatePacketSelect(); applyFilters(); });
   document.getElementById('packetSelect').addEventListener('change', applyFilters);
   document.getElementById('typeSelect').addEventListener('change', applyFilters);
 
-  let searchTimeout;
-  document.getElementById('searchInput').addEventListener('input', () => {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(applyFilters, 300);
-  });
-
-  // Init voices
+  // Voice
   initVoices();
-
-  // Rate slider
-  const rateSlider = document.getElementById('rateSlider');
-  rateSlider.addEventListener('input', () => {
-    document.getElementById('rateLabel').textContent = rateSlider.value + 'x';
+  document.getElementById('rateSlider').addEventListener('input', function() {
+    document.getElementById('rateLabel').textContent = this.value + 'x';
   });
 
   applyFilters();
 }
 
 function updatePacketSelect() {
-  const setSelect = document.getElementById('setSelect');
   const packetSelect = document.getElementById('packetSelect');
   packetSelect.innerHTML = '<option value="">All Packets</option>';
-
-  const selectedSet = setSelect.value;
+  const selectedSet = document.getElementById('setSelect').value;
   if (selectedSet && allData[selectedSet]) {
     allData[selectedSet].forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.packet;
-      opt.textContent = `${p.packet} (${p.questions.length} Qs)`;
+      opt.textContent = `${p.packet} (${p.questions.length})`;
       packetSelect.appendChild(opt);
     });
   }
@@ -480,97 +463,89 @@ function applyFilters() {
   const selectedSet = document.getElementById('setSelect').value;
   const selectedPacket = document.getElementById('packetSelect').value;
   const selectedType = document.getElementById('typeSelect').value;
-  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
 
   filteredQuestions = [];
-
   const setsToSearch = selectedSet ? [selectedSet] : Object.keys(allData);
   setsToSearch.forEach(setName => {
     if (!allData[setName]) return;
     allData[setName].forEach(packet => {
       if (selectedPacket && packet.packet !== selectedPacket) return;
-      packet.questions.forEach((q, idx) => {
+      packet.questions.forEach(q => {
         if (selectedType && q.type !== selectedType) return;
-        if (searchTerm) {
-          const haystack = (q.question + ' ' + q.answer + ' ' + (q.answer_full || '')).toLowerCase();
-          if (!haystack.includes(searchTerm)) return;
-        }
-        filteredQuestions.push({
-          ...q,
-          setName,
-          packetName: packet.packet,
-          idx
-        });
+        filteredQuestions.push({ ...q, setName, packetName: packet.packet });
       });
     });
   });
 
-  currentPage = 0;
-  renderPage();
+  currentIndex = 0;
+  showQuestion();
 }
 
-function renderPage() {
-  const list = document.getElementById('questionsList');
-  const start = currentPage * PAGE_SIZE;
-  const end = Math.min(start + PAGE_SIZE, filteredQuestions.length);
-  const pageItems = filteredQuestions.slice(start, end);
+function showQuestion() {
+  const total = filteredQuestions.length;
+  document.getElementById('counter').textContent =
+    total > 0 ? `Question ${currentIndex + 1} of ${total.toLocaleString()}` : 'No questions';
 
-  document.getElementById('filterStats').textContent =
-    `Showing ${start + 1}-${end} of ${filteredQuestions.length.toLocaleString()} questions`;
-
-  if (pageItems.length === 0) {
-    list.innerHTML = '<div class="loading" style="animation:none">No questions match your filters.</div>';
-    document.getElementById('pagination').style.display = 'none';
+  if (total === 0) {
+    document.getElementById('questionText').textContent = 'No questions match your filters.';
+    document.getElementById('answerText').textContent = '-';
+    document.getElementById('answerText').classList.remove('revealed');
+    document.getElementById('typeBadge').textContent = '-';
+    document.getElementById('setInfo').textContent = '-';
     return;
   }
 
-  list.innerHTML = pageItems.map((q, i) => {
-    const globalIdx = start + i;
-    const typeClass = q.type === 'bonus' ? 'bonus' : '';
-    const typeLabel = q.type === 'bonus' ? 'B' : 'TU';
-    const preview = q.question.substring(0, 100) + (q.question.length > 100 ? '...' : '');
-    return `
-    <div class="card" id="card-${globalIdx}">
-      <div class="card-header" onclick="toggleCard(${globalIdx})">
-        <div class="card-meta">
-          <span class="q-number ${typeClass}">${typeLabel}</span>
-          <span class="q-preview">${escapeHtml(preview)}</span>
-        </div>
-        <div class="card-actions" onclick="event.stopPropagation()">
-          <button class="btn btn-q" onclick="speakQuestion(${globalIdx}, this)" title="Read question aloud">Q</button>
-          <button class="btn btn-a" onclick="speakAnswer(${globalIdx}, this)" title="Read answer aloud">A</button>
-        </div>
-      </div>
-      <div class="card-body">
-        <div style="color:#64748b;font-size:0.75rem;margin-bottom:8px;">${escapeHtml(q.setName)} - ${escapeHtml(q.packetName)}</div>
-        <div class="question-text">${escapeHtml(q.question)}</div>
-        <div class="answer-row">
-          <span class="answer-label">Answer:</span>
-          <span class="answer-text" onclick="this.classList.add('revealed')">${escapeHtml(q.answer_full || q.answer)}</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  const q = filteredQuestions[currentIndex];
 
-  // Pagination
-  const totalPages = Math.ceil(filteredQuestions.length / PAGE_SIZE);
-  const pag = document.getElementById('pagination');
-  pag.style.display = totalPages > 1 ? 'flex' : 'none';
-  document.getElementById('prevBtn').disabled = currentPage === 0;
-  document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
-  document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+  // Type badge
+  const badge = document.getElementById('typeBadge');
+  badge.textContent = q.type === 'bonus' ? 'Bonus' : 'Tossup';
+  badge.className = 'badge ' + (q.type === 'bonus' ? 'bonus' : 'tossup');
+
+  // Set info
+  document.getElementById('setInfo').textContent = q.setName + ' - ' + q.packetName;
+
+  // Question
+  document.getElementById('questionText').textContent = q.question;
+
+  // Answer (hidden)
+  const ansEl = document.getElementById('answerText');
+  ansEl.textContent = q.answer_full || q.answer;
+  ansEl.classList.remove('revealed');
+
+  // Update button states
+  document.getElementById('btnPrev').style.opacity = currentIndex === 0 ? '0.4' : '1';
+  document.getElementById('btnNext').style.opacity = currentIndex >= total - 1 ? '0.4' : '1';
+
+  // Scroll question to top
+  document.querySelector('.question-box').scrollTop = 0;
 }
 
-function changePage(delta) {
-  const totalPages = Math.ceil(filteredQuestions.length / PAGE_SIZE);
-  currentPage = Math.max(0, Math.min(currentPage + delta, totalPages - 1));
-  renderPage();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function prevQuestion() {
+  if (currentIndex > 0) {
+    stopSpeaking();
+    currentIndex--;
+    showQuestion();
+  }
 }
 
-function toggleCard(idx) {
-  const card = document.getElementById(`card-${idx}`);
-  card.classList.toggle('expanded');
+function nextQuestion() {
+  if (currentIndex < filteredQuestions.length - 1) {
+    stopSpeaking();
+    currentIndex++;
+    showQuestion();
+  }
+}
+
+function randomQuestion() {
+  if (filteredQuestions.length === 0) return;
+  stopSpeaking();
+  currentIndex = Math.floor(Math.random() * filteredQuestions.length);
+  showQuestion();
+}
+
+function revealAnswer() {
+  document.getElementById('answerText').classList.add('revealed');
 }
 
 function escapeHtml(str) {
@@ -585,14 +560,12 @@ function initVoices() {
   function populateVoices() {
     const voices = speechSynthesis.getVoices();
     select.innerHTML = '';
-    // Prefer English voices
     const enVoices = voices.filter(v => v.lang.startsWith('en'));
     const others = voices.filter(v => !v.lang.startsWith('en'));
-    [...enVoices, ...others].forEach((v, i) => {
+    [...enVoices, ...others].forEach(v => {
       const opt = document.createElement('option');
-      opt.value = i < enVoices.length ? i : enVoices.length + (i - enVoices.length);
-      opt.textContent = `${v.name} (${v.lang})`;
       opt.dataset.voiceIndex = voices.indexOf(v);
+      opt.textContent = `${v.name} (${v.lang})`;
       if (v.default) opt.selected = true;
       select.appendChild(opt);
     });
@@ -605,86 +578,70 @@ function getSelectedVoice() {
   const select = document.getElementById('voiceSelect');
   const opt = select.options[select.selectedIndex];
   if (!opt) return null;
-  const voices = speechSynthesis.getVoices();
-  return voices[parseInt(opt.dataset.voiceIndex)] || null;
+  return speechSynthesis.getVoices()[parseInt(opt.dataset.voiceIndex)] || null;
 }
 
-function speak(text, btn) {
+function speak(text, btnEl) {
   stopSpeaking();
-
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = getSelectedVoice();
   utterance.rate = parseFloat(document.getElementById('rateSlider').value);
 
   currentUtterance = utterance;
-  speakingBtn = btn;
-
-  if (btn) btn.classList.add('speaking');
-  document.getElementById('globalStop').style.display = 'block';
+  speakingBtn = btnEl;
+  if (btnEl) btnEl.classList.add('speaking');
 
   utterance.onend = () => {
-    if (btn) btn.classList.remove('speaking');
-    document.getElementById('globalStop').style.display = 'none';
+    if (speakingBtn) speakingBtn.classList.remove('speaking');
     currentUtterance = null;
     speakingBtn = null;
   };
   utterance.onerror = utterance.onend;
-
   speechSynthesis.speak(utterance);
 }
 
 function stopSpeaking() {
   speechSynthesis.cancel();
   if (speakingBtn) speakingBtn.classList.remove('speaking');
-  document.getElementById('globalStop').style.display = 'none';
   currentUtterance = null;
   speakingBtn = null;
 }
 
-function speakQuestion(idx, btn) {
-  const q = filteredQuestions[idx];
+function readQuestion() {
+  const q = filteredQuestions[currentIndex];
   if (!q) return;
-  // Expand the card too
-  const card = document.getElementById(`card-${idx}`);
-  if (!card.classList.contains('expanded')) card.classList.add('expanded');
-  speak(q.question, btn);
+  speak(q.question, document.getElementById('btnReadQ'));
 }
 
-function speakAnswer(idx, btn) {
-  const q = filteredQuestions[idx];
+function readAnswer() {
+  const q = filteredQuestions[currentIndex];
   if (!q) return;
-  const card = document.getElementById(`card-${idx}`);
-  if (!card.classList.contains('expanded')) card.classList.add('expanded');
-  // Reveal the answer
-  const ansEl = card.querySelector('.answer-text');
-  if (ansEl) ansEl.classList.add('revealed');
-  speak(q.answer, btn);
-}
-
-function randomQuestion() {
-  if (filteredQuestions.length === 0) return;
-  const randIdx = Math.floor(Math.random() * filteredQuestions.length);
-  const targetPage = Math.floor(randIdx / PAGE_SIZE);
-  currentPage = targetPage;
-  renderPage();
-  // Expand and scroll to the card
-  setTimeout(() => {
-    const card = document.getElementById(`card-${randIdx}`);
-    if (card) {
-      card.classList.add('expanded');
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, 50);
+  revealAnswer();
+  speak(q.answer, document.getElementById('btnReadA'));
 }
 
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowLeft') prevQuestion();
+  if (e.key === 'ArrowRight') nextQuestion();
+  if (e.key === 'q') readQuestion();
+  if (e.key === 'a') readAnswer();
+  if (e.key === 's') revealAnswer();
+  if (e.key === 'r') randomQuestion();
   if (e.key === 'Escape') stopSpeaking();
-  if (e.key === 'r' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT') {
-    e.preventDefault();
-    randomQuestion();
-  }
 });
+
+// Swipe support for mobile
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(diff) > 80) {
+    if (diff > 0) prevQuestion();
+    else nextQuestion();
+  }
+}, {passive:true});
 </script>
 </body>
 </html>
