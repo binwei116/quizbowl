@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Bowl Practice</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid #334155;
+  margin-bottom: 16px;
+}
+
+header h1 {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+header p {
+  color: #94a3b8;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+/* Controls bar */
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.controls select, .controls input {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.controls select:focus, .controls input:focus {
+  border-color: #60a5fa;
+}
+
+.controls select { flex: 1; min-width: 180px; }
+.controls input[type="search"] { flex: 2; min-width: 200px; }
+
+/* Filter chips */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.chip {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #94a3b8;
+  transition: all 0.15s;
+}
+
+.chip:hover { border-color: #60a5fa; color: #e2e8f0; }
+.chip.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+
+/* Stats */
+.stats {
+  color: #64748b;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+/* Question card */
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.card:hover { border-color: #475569; }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #1e293b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-header:hover { background: #253347; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.q-number {
+  background: #3b82f6;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.q-number.bonus { background: #8b5cf6; }
+
+.q-preview {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-q {
+  background: #1d4ed8;
+  color: #fff;
+}
+.btn-q:hover { background: #2563eb; }
+.btn-q.speaking { background: #dc2626; }
+
+.btn-a {
+  background: #15803d;
+  color: #fff;
+}
+.btn-a:hover { background: #16a34a; }
+.btn-a.speaking { background: #dc2626; }
+
+.btn-stop {
+  background: #dc2626;
+  color: #fff;
+  display: none;
+}
+.btn-stop:hover { background: #ef4444; }
+
+/* Expanded card content */
+.card-body {
+  display: none;
+  padding: 0 16px 14px;
+}
+
+.card.expanded .card-body { display: block; }
+
+.question-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: #0f172a;
+  border-radius: 8px;
+  border-left: 3px solid #3b82f6;
+}
+
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.answer-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #4ade80;
+  filter: blur(8px);
+  cursor: pointer;
+  transition: filter 0.3s;
+  user-select: none;
+}
+
+.answer-text.revealed { filter: none; cursor: default; user-select: text; }
+
+/* Voice settings */
+.voice-settings {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #1e293b;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+
+.voice-settings label {
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+.voice-settings select {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.voice-settings input[type="range"] {
+  width: 80px;
+  accent-color: #3b82f6;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.pagination button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.pagination button:hover:not(:disabled) { background: #334155; }
+.pagination button:disabled { opacity: 0.3; cursor: default; }
+.pagination span { color: #94a3b8; font-size: 0.85rem; }
+
+/* Random question button */
+.random-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+.random-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
+
+/* Global stop */
+.global-stop {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 50px;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(220,38,38,0.5);
+}
+
+.global-stop:hover { background: #ef4444; }
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 60px;
+  color: #64748b;
+  font-size: 1.1rem;
+}
+
+.loading .spinner {
+  width: 40px; height: 40px;
+  border: 3px solid #334155;
+  border-top: 3px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .controls { flex-direction: column; }
+  .controls select, .controls input { width: 100%; }
+  .card-header { flex-direction: column; gap: 8px; }
+  .card-actions { width: 100%; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Quiz Bowl Practice</h1>
+    <p id="totalStats">Loading questions...</p>
+  </header>
+
+  <!-- Voice Settings -->
+  <div class="voice-settings">
+    <label>Voice:</label>
+    <select id="voiceSelect"></select>
+    <label>Speed:</label>
+    <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1">
+    <span id="rateLabel" style="color:#94a3b8;font-size:0.8rem;">1.0x</span>
+    <button class="random-btn" onclick="randomQuestion()">Random Question</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="controls">
+    <select id="setSelect"><option value="">All Sets</option></select>
+    <select id="packetSelect"><option value="">All Packets</option></select>
+    <select id="typeSelect">
+      <option value="">All Types</option>
+      <option value="tossup">Tossups Only</option>
+      <option value="bonus">Bonuses Only</option>
+    </select>
+    <input type="search" id="searchInput" placeholder="Search questions...">
+  </div>
+
+  <div class="stats" id="filterStats"></div>
+
+  <!-- Questions List -->
+  <div id="questionsList">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading questions...
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination" style="display:none;">
+    <button id="prevBtn" onclick="changePage(-1)">Previous</button>
+    <span id="pageInfo"></span>
+    <button id="nextBtn" onclick="changePage(1)">Next</button>
+  </div>
+</div>
+
+<!-- Global stop button -->
+<button class="global-stop" id="globalStop" onclick="stopSpeaking()">Stop Speaking</button>
+
+<script>
+let allData = {};
+let filteredQuestions = [];
+let currentPage = 0;
+const PAGE_SIZE = 20;
+let currentUtterance = null;
+let speakingBtn = null;
+
+// Load data
+fetch('questions.json')
+  .then(r => r.json())
+  .then(data => {
+    allData = data;
+    initApp();
+  })
+  .catch(err => {
+    document.getElementById('questionsList').innerHTML =
+      '<div class="loading" style="color:#f87171">Failed to load questions. Make sure questions.json is in the same folder and you\'re running a local server.</div>';
+  });
+
+function initApp() {
+  // Populate set selector
+  const setSelect = document.getElementById('setSelect');
+  const sets = Object.keys(allData).sort();
+  sets.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    const qCount = allData[s].reduce((sum, p) => sum + p.questions.length, 0);
+    opt.textContent = `${s} (${qCount} Qs)`;
+    setSelect.appendChild(opt);
+  });
+
+  // Count total
+  let totalQ = 0;
+  sets.forEach(s => allData[s].forEach(p => totalQ += p.questions.length));
+  document.getElementById('totalStats').textContent =
+    `${totalQ.toLocaleString()} questions from ${sets.length} sets`;
+
+  // Event listeners
+  setSelect.addEventListener('change', () => { updatePacketSelect(); applyFilters(); });
+  document.getElementById('packetSelect').addEventListener('change', applyFilters);
+  document.getElementById('typeSelect').addEventListener('change', applyFilters);
+
+  let searchTimeout;
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(applyFilters, 300);
+  });
+
+  // Init voices
+  initVoices();
+
+  // Rate slider
+  const rateSlider = document.getElementById('rateSlider');
+  rateSlider.addEventListener('input', () => {
+    document.getElementById('rateLabel').textContent = rateSlider.value + 'x';
+  });
+
+  applyFilters();
+}
+
+function updatePacketSelect() {
+  const setSelect = document.getElementById('setSelect');
+  const packetSelect = document.getElementById('packetSelect');
+  packetSelect.innerHTML = '<option value="">All Packets</option>';
+
+  const selectedSet = setSelect.value;
+  if (selectedSet && allData[selectedSet]) {
+    allData[selectedSet].forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.packet;
+      opt.textContent = `${p.packet} (${p.questions.length} Qs)`;
+      packetSelect.appendChild(opt);
+    });
+  }
+}
+
+function applyFilters() {
+  const selectedSet = document.getElementById('setSelect').value;
+  const selectedPacket = document.getElementById('packetSelect').value;
+  const selectedType = document.getElementById('typeSelect').value;
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  filteredQuestions = [];
+
+  const setsToSearch = selectedSet ? [selectedSet] : Object.keys(allData);
+  setsToSearch.forEach(setName => {
+    if (!allData[setName]) return;
+    allData[setName].forEach(packet => {
+      if (selectedPacket && packet.packet !== selectedPacket) return;
+      packet.questions.forEach((q, idx) => {
+        if (selectedType && q.type !== selectedType) return;
+        if (searchTerm) {
+          const haystack = (q.question + ' ' + q.answer + ' ' + (q.answer_full || '')).toLowerCase();
+          if (!haystack.includes(searchTerm)) return;
+        }
+        filteredQuestions.push({
+          ...q,
+          setName,
+          packetName: packet.packet,
+          idx
+        });
+      });
+    });
+  });
+
+  currentPage = 0;
+  renderPage();
+}
+
+function renderPage() {
+  const list = document.getElementById('questionsList');
+  const start = currentPage * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, filteredQuestions.length);
+  const pageItems = filteredQuestions.slice(start, end);
+
+  document.getElementById('filterStats').textContent =
+    `Showing ${start + 1}-${end} of ${filteredQuestions.length.toLocaleString()} questions`;
+
+  if (pageItems.length === 0) {
+    list.innerHTML = '<div class="loading" style="animation:none">No questions match your filters.</div>';
+    document.getElementById('pagination').style.display = 'none';
+    return;
+  }
+
+  list.innerHTML = pageItems.map((q, i) => {
+    const globalIdx = start + i;
+    const typeClass = q.type === 'bonus' ? 'bonus' : '';
+    const typeLabel = q.type === 'bonus' ? 'B' : 'TU';
+    const preview = q.question.substring(0, 100) + (q.question.length > 100 ? '...' : '');
+    return `
+    <div class="card" id="card-${globalIdx}">
+      <div class="card-header" onclick="toggleCard(${globalIdx})">
+        <div class="card-meta">
+          <span class="q-number ${typeClass}">${typeLabel}</span>
+          <span class="q-preview">${escapeHtml(preview)}</span>
+        </div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-q" onclick="speakQuestion(${globalIdx}, this)" title="Read question aloud">Q</button>
+          <button class="btn btn-a" onclick="speakAnswer(${globalIdx}, this)" title="Read answer aloud">A</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="color:#64748b;font-size:0.75rem;margin-bottom:8px;">${escapeHtml(q.setName)} - ${escapeHtml(q.packetName)}</div>
+        <div class="question-text">${escapeHtml(q.question)}</div>
+        <div class="answer-row">
+          <span class="answer-label">Answer:</span>
+          <span class="answer-text" onclick="this.classList.add('revealed')">${escapeHtml(q.answer_full || q.answer)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Pagination
+  const totalPages = Math.ceil(filteredQuestions.length / PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  pag.style.display = totalPages > 1 ? 'flex' : 'none';
+  document.getElementById('prevBtn').disabled = currentPage === 0;
+  document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+  document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+}
+
+function changePage(delta) {
+  const totalPages = Math.ceil(filteredQuestions.length / PAGE_SIZE);
+  currentPage = Math.max(0, Math.min(currentPage + delta, totalPages - 1));
+  renderPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCard(idx) {
+  const card = document.getElementById(`card-${idx}`);
+  card.classList.toggle('expanded');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// --- Text-to-Speech ---
+function initVoices() {
+  const select = document.getElementById('voiceSelect');
+  function populateVoices() {
+    const voices = speechSynthesis.getVoices();
+    select.innerHTML = '';
+    // Prefer English voices
+    const enVoices = voices.filter(v => v.lang.startsWith('en'));
+    const others = voices.filter(v => !v.lang.startsWith('en'));
+    [...enVoices, ...others].forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i < enVoices.length ? i : enVoices.length + (i - enVoices.length);
+      opt.textContent = `${v.name} (${v.lang})`;
+      opt.dataset.voiceIndex = voices.indexOf(v);
+      if (v.default) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }
+  populateVoices();
+  speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+function getSelectedVoice() {
+  const select = document.getElementById('voiceSelect');
+  const opt = select.options[select.selectedIndex];
+  if (!opt) return null;
+  const voices = speechSynthesis.getVoices();
+  return voices[parseInt(opt.dataset.voiceIndex)] || null;
+}
+
+function speak(text, btn) {
+  stopSpeaking();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = getSelectedVoice();
+  utterance.rate = parseFloat(document.getElementById('rateSlider').value);
+
+  currentUtterance = utterance;
+  speakingBtn = btn;
+
+  if (btn) btn.classList.add('speaking');
+  document.getElementById('globalStop').style.display = 'block';
+
+  utterance.onend = () => {
+    if (btn) btn.classList.remove('speaking');
+    document.getElementById('globalStop').style.display = 'none';
+    currentUtterance = null;
+    speakingBtn = null;
+  };
+  utterance.onerror = utterance.onend;
+
+  speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+  speechSynthesis.cancel();
+  if (speakingBtn) speakingBtn.classList.remove('speaking');
+  document.getElementById('globalStop').style.display = 'none';
+  currentUtterance = null;
+  speakingBtn = null;
+}
+
+function speakQuestion(idx, btn) {
+  const q = filteredQuestions[idx];
+  if (!q) return;
+  // Expand the card too
+  const card = document.getElementById(`card-${idx}`);
+  if (!card.classList.contains('expanded')) card.classList.add('expanded');
+  speak(q.question, btn);
+}
+
+function speakAnswer(idx, btn) {
+  const q = filteredQuestions[idx];
+  if (!q) return;
+  const card = document.getElementById(`card-${idx}`);
+  if (!card.classList.contains('expanded')) card.classList.add('expanded');
+  // Reveal the answer
+  const ansEl = card.querySelector('.answer-text');
+  if (ansEl) ansEl.classList.add('revealed');
+  speak(q.answer, btn);
+}
+
+function randomQuestion() {
+  if (filteredQuestions.length === 0) return;
+  const randIdx = Math.floor(Math.random() * filteredQuestions.length);
+  const targetPage = Math.floor(randIdx / PAGE_SIZE);
+  currentPage = targetPage;
+  renderPage();
+  // Expand and scroll to the card
+  setTimeout(() => {
+    const card = document.getElementById(`card-${randIdx}`);
+    if (card) {
+      card.classList.add('expanded');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 50);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') stopSpeaking();
+  if (e.key === 'r' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    randomQuestion();
+  }
+});
+</script>
+</body>
+</html>
